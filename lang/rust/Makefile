@@ -93,7 +93,7 @@ define Host/Compile
 	$(if $(RUSTC_TARGET_RUSTFLAGS),$(RUSTC_TARGET_CARGO_RUSTFLAGS)="$(RUSTC_TARGET_RUSTFLAGS)") \
 	$(PYTHON) $(HOST_BUILD_DIR)/x.py \
 		--build-dir $(HOST_BUILD_DIR)/build \
-		dist build-manifest rustc rust-std cargo llvm-tools rust-src
+		dist build-manifest rustc rust-std cargo llvm-tools rust-src rustfmt
 endef
 
 define Host/Install
