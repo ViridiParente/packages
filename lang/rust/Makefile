@@ -77,6 +77,7 @@ HOST_CONFIGURE_ARGS = \
 	--enable-cargo-native-static \
 	--bootstrap-cache-path=$(DL_DIR)/rustc \
 	--set=llvm.download-ci-llvm=false \
+	--set=llvm.targets='host;AArch64;ARM' \
 	$(TARGET_CONFIGURE_ARGS)
 
 define Host/Uninstall
