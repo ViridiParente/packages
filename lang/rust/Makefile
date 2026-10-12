@@ -6,11 +6,13 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rust
 PKG_VERSION:=1.96.0
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 
 PKG_SOURCE:=rustc-$(PKG_VERSION)-src.tar.xz
 PKG_SOURCE_URL:=https://static.rust-lang.org/dist/
 PKG_HASH:=b99ce16cdf0ecfc761b585ac84d131b46733465a02f8ecd0ff2de9713c62ee09
+
+HOST_BUILD_PREFIX:=$(STAGING_DIR)/host
 HOST_BUILD_DIR:=$(BUILD_DIR)/host/rustc-$(PKG_VERSION)-src
 
 PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
@@ -77,6 +79,8 @@ HOST_CONFIGURE_ARGS = \
 	--enable-cargo-native-static \
 	--bootstrap-cache-path=$(DL_DIR)/rustc \
 	--set=llvm.download-ci-llvm=false \
+	--set=llvm.targets='host;AArch64;ARM' \
+	--set=llvm.clang=true \
 	$(TARGET_CONFIGURE_ARGS)
 
 define Host/Uninstall
@@ -92,7 +96,7 @@ define Host/Compile
 	$(if $(RUSTC_TARGET_RUSTFLAGS),$(RUSTC_TARGET_CARGO_RUSTFLAGS)="$(RUSTC_TARGET_RUSTFLAGS)") \
 	$(PYTHON) $(HOST_BUILD_DIR)/x.py \
 		--build-dir $(HOST_BUILD_DIR)/build \
-		dist build-manifest rustc rust-std cargo llvm-tools rust-src
+		dist build-manifest rustc rust-std cargo llvm-tools rust-src rustfmt
 endef
 
 define Host/Install
@@ -104,6 +108,10 @@ define Host/Install
 		find . -mindepth 2 -maxdepth 2 -type f -name install.sh \
 			-execdir bash '{}' --prefix=$(STAGING_DIR)/host --disable-ldconfig \; ; \
 	)
+
+	$(INSTALL_DIR) $(STAGING_DIR)/host/lib
+	$(INSTALL_BIN) $(HOST_BUILD_DIR)/build/$(RUSTC_HOST_ARCH)/llvm/lib/libclang.so* $(STAGING_DIR)/host/lib
+	$(CP) $(HOST_BUILD_DIR)/build/$(RUSTC_HOST_ARCH)/llvm/lib/clang $(STAGING_DIR)/host/lib
 endef
 
 $(eval $(call HostBuild))
