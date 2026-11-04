@@ -1,0 +1,13 @@
+diff --git a/src/mm-port-qmi.c b/src/mm-port-qmi.c
+index 80bde14b..bfb6ad7a 100644
+--- a/src/mm-port-qmi.c
++++ b/src/mm-port-qmi.c
+@@ -2558,7 +2558,7 @@ port_open_step (GTask *task)
+             mm_obj_dbg (self, "Opening device with flags: %s...", open_flags_str);
+             qmi_device_open (ctx->device,
+                              open_flags,
+-                             45,
++                             120,
+                              g_task_get_cancellable (task),
+                              (GAsyncReadyCallback) qmi_device_open_first_ready,
+                              task);
